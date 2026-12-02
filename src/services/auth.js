@@ -1,4 +1,4 @@
-import { FIFTEEN_MINUTES, ONE_DAY } from "../constants/time";
+import { FIFTEEN_MINUTES, ONE_DAY } from "../constants/time.js";
 import { Session } from "../models/session";
 import crypto from "node:crypto";
 export const createSession = async(userId)=>{
