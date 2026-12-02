@@ -1,5 +1,5 @@
 import { FIFTEEN_MINUTES, ONE_DAY } from "../constants/time.js";
-import { Session } from "../models/session";
+import { Session } from "../models/session.js";
 import crypto from "node:crypto";
 export const createSession = async(userId)=>{
 return Session.create({
