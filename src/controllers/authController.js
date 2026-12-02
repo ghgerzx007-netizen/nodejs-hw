@@ -15,9 +15,9 @@ export const registerUser = async (req, res) => {
     email,
     password: hashedPassword,
   });
-  const newSession = await Session.create(newUser._id);
+  const newSession = await createSession(newUser._id);
   setSessionCookies(res, newSession);
-  res.status(201).json({ newUser });
+  res.status(201).json(newUser);
 };
 
 export const loginUser = async (req, res) => {
@@ -26,14 +26,14 @@ export const loginUser = async (req, res) => {
   if (!user) {
     throw createHttpError(401, 'Invalid credentials');
   }
-  const isValidPassword = bcrypt.compare(password, user.password);
+  const isValidPassword = await bcrypt.compare(password, user.password);
   if (!isValidPassword) {
     throw createHttpError(401, 'Invalid credentials');
   }
   await Session.deleteOne({ userId: user._id });
-  const newSession = await Session.create(user._id);
+  const newSession = await createSession(user._id);
   setSessionCookies(res, newSession);
-  res.status(200).json({ user });
+  res.status(200).json(user);
 };
 
 export const logoutUser = async (req, res) => {
@@ -41,12 +41,12 @@ export const logoutUser = async (req, res) => {
   if (sessionId) {
     await Session.deleteOne({ _id: sessionId });
   }
-  res.clear('accessToken');
-  res.clear('refreshToken');
-  res.clear('sessionId');
+  res.clearCookie('sessionId');
+  res.clearCookie('accessToken');
+  res.clearCookie('refreshToken');
   res.status(204).send();
 };
-export const refrechSession = async (req, res) => {
+export const refreshUserSession = async (req, res) => {
   const { refreshToken, sessionId } = req.cookies;
   if (!refreshToken || !sessionId) {
     throw createHttpError(401, 'Missing refresh token');
@@ -58,17 +58,16 @@ export const refrechSession = async (req, res) => {
   if (!session) {
     throw createHttpError(401, 'Session not found');
   }
-  const isTokenExpired =
-    new Date() > session.refreshTokenValidUntilTokenValidUntil;
+  const isTokenExpired = new Date() > session.refreshTokenValidUntil;
   if (isTokenExpired) {
-   await session.deleteOne();
-   res.clearCookie("sessionId");
-   res.clearCookie("accessToken");
-   res.clearCookie("refreshToken");
-   throw createHttpError(401, "Session token expired");
+    await session.deleteOne();
+    res.clearCookie('sessionId');
+    res.clearCookie('accessToken');
+    res.clearCookie('refreshToken');
+    throw createHttpError(401, 'Session token expired');
   }
-   await session.deleteOne();
-   const newSession = await createSession(session.userId);
-   setSessionCookies(res, newSession);
-  res.status(200).json({"message": "Session refreshed"});
+  await session.deleteOne();
+  const newSession = await createSession(session.userId);
+  setSessionCookies(res, newSession);
+  res.status(200).json({ message: 'Session refreshed' });
 };

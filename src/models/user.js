@@ -8,13 +8,13 @@ export const userSchema = new Schema(
     email: {
       type: String,
       unique:true,
-      require:true,
+      required:true,
       trim:true,
     },
     password:{
       type:String,
-      require:true,
-      min: 8,
+      required:true,
+     minlength: 8,
     }
   },
   { timestamps: true },
