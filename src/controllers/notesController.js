@@ -4,7 +4,9 @@ import createHttpError from 'http-errors';
 export const getAllNotes = async (req, res) => {
   const { page = 1, perPage = 10, tag, search } = req.query;
   const skip = (page - 1) * perPage;
-  const filter = {};
+  const filter = {
+    userId: { $eq: req.user._id },
+  };
   if (tag) {
     filter.tag = tag;
   }
@@ -32,7 +34,7 @@ export const getAllNotes = async (req, res) => {
 export const getNoteById = async (req, res) => {
   const { noteId } = req.params;
 
-  const note = await Note.findOne({ _id: noteId });
+  const note = await Note.findOne({ _id: noteId, userId: req.user._id });
   if (!note) {
     throw createHttpError(404, 'Note not found');
   }
@@ -40,14 +42,17 @@ export const getNoteById = async (req, res) => {
 };
 
 export const createNote = async (req, res) => {
-  const note = await Note.create(req.body);
+  const note = await Note.create({ ...req.body, userId: req.user._id });
   res.status(201).json(note);
 };
 export const updateNote = async (req, res) => {
   const { noteId } = req.params;
-  const note = await Note.findByIdAndUpdate(noteId, req.body, {
-    returnDocument: 'after',
-  });
+  const note = await Note.findByIdAndUpdate(
+    { noteId, ...req.body, userId: req.user._id },
+    {
+      returnDocument: 'after',
+    },
+  );
   if (!note) {
     throw createHttpError(404, 'Note not found');
   }
@@ -55,34 +60,9 @@ export const updateNote = async (req, res) => {
 };
 export const deleteNote = async (req, res) => {
   const { noteId } = req.params;
-  const note = await Note.findOneAndDelete({ _id: noteId });
+  const note = await Note.findOneAndDelete({ _id: noteId,userId: req.user._id, });
   if (!note) {
     throw createHttpError(404, 'Note not found');
   }
   res.status(200).json(note);
 };
-
-// export const getAllNotes = async (req, res) => {
-//   const { page = 1, perPage = 10, tag,search} = req.query;
-//   const skip = (page - 1) * perPage;
-//   const filter = {};
-
-//   const [totalNotes, notes] = await Promise.all([
-//     Note.countDocuments(filter),
-//     Note.find(filter).skip(skip).limit(perPage),
-//   ]);
-//    if (tag !== undefined) {
-//     filter.tag = { $in: TAGS };
-//   }
-//   if (search !== undefined) {
-//     filter.search = { $eq: search};
-//   }
-//   const totalPages = Math.ceil(totalNotes / perPage);
-//   res.status(200).json({
-//     page,
-//     perPage,
-//     totalNotes,
-//     totalPages,
-//     notes,
-//   });
-// };
