@@ -14,7 +14,10 @@ export const userSchema = new Schema(
     password:{
       type:String,
       required:true,
-    //  minlength: 8,
+    },
+    avatar:{
+      type: String,
+      default: "https://ac.goit.global/fullstack/react/default-avatar.jpg",
     }
   },
   { timestamps: true },
