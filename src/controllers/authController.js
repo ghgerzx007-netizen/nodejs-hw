@@ -5,6 +5,9 @@ import { Session } from '../models/session.js';
 import { createSession, setSessionCookies } from '../services/auth.js';
 import { sendMail } from '../utils/sendEmail.js';
 import jwt from 'jsonwebtoken';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import handlebars from 'handlebars';
 export const registerUser = async (req, res) => {
   const { email, password } = req.body;
   const existingUser = await User.findOne({ email });
@@ -86,13 +89,19 @@ export const requestResetEmail = async (req, res) => {
     process.env.JWT_SECRET,
     { expiresIn: '15m' },
   );
-  const frontendURL = `${process.env.FRONTEND_DOMAIN}?token=${resetToken}`;
+  const templatePath = path.resolve('src/templates/reset-password-email.html');
+  const template = handlebars.compile(await fs.readFile(templatePath, 'utf-8'));
+ const html = template({
+    name: user.username,
+    link: `${process.env.FRONTEND_DOMAIN}/reset-password?token=${resetToken}`,
+  });
+
   try {
     await sendMail({
       from: process.env.SMTP_FROM,
       to: email,
-      subject: 'Your reset email!',
-      html: `<p>Click here for your <a href="${frontendURL}">RESET LINK</a></p>`,
+      subject: 'Скидання паролю',
+      html,
     });
   } catch {
     throw createHttpError(
@@ -103,7 +112,7 @@ export const requestResetEmail = async (req, res) => {
 
   res
     .status(200)
-    .json({ message: 'Password reset email sent successfully', to: email });
+    .json({ message: 'Password reset email sent successfully', });
 };
 
 export const resetPassword = async (req, res) => {
