@@ -1,5 +1,5 @@
-import { User } from "../models/user";
-import { saveFileToCloudinary } from "../utils/saveFileToCloudinary";
+import { User } from "../models/user.js";
+import { saveFileToCloudinary } from "../utils/saveFileToCloudinary.js";
 
 export const updateAvatar = async(req,res)=>{
   const {file,user} = req;

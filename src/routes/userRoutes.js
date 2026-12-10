@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { authenticate } from '../middleware/authenticate';
-import { updateAvatar } from '../controllers/userController';
+import { authenticate } from '../middleware/authenticate.js';
+import { updateAvatar } from '../controllers/userController.js';
 import { upload } from '../middleware/multer';
 const router = Router();
 
