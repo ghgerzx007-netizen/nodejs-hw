@@ -15,7 +15,7 @@ export const saveFileToCloudinary = async (buffer, userId) => {
     resource_type: 'image',
     transformation:{
       width:500,
-      heigth:500,
+      height:500,
       crop:'fill',
       gravity:"auto",
       quality:"auto"
